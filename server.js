@@ -30,7 +30,7 @@ app.post("/leaderboard", (req, res) => {
 
     const { name, score } = req.body;
 
-    if(!name || !score){
+    if(!name || score === undefined){
 
         return res.status(400).json({
             error:"Missing name or score"
