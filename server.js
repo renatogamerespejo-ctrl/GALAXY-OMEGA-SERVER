@@ -3,32 +3,30 @@ const app = express();
 
 app.use(express.json());
 
-// 🧠 memoria del leaderboard
+// 🧠 leaderboard en memoria (NO historial)
 let players = [];
 
 /* ========================= */
-/* SUBIR / ACTUALIZAR SCORE */
+/* SUBIR / ACTUALIZAR */
 /* ========================= */
 app.post('/leaderboard', (req, res) => {
-    const { name, score } = req.body;
+
+    let { name, score } = req.body;
 
     if (!name) return res.sendStatus(400);
+
+    name = name.trim();
 
     const existing = players.find(p => p.name === name);
 
     if (existing) {
-        // 🔥 ACTUALIZA SOLO SI ES MEJOR
-        if (score > existing.score) {
-            existing.score = score;
-        }
+        // 🔥 SOLO ACTUALIZA (sin duplicar, sin historial)
+        existing.score = score;
     } else {
-        players.push({
-            name,
-            score
-        });
+        players.push({ name, score });
     }
 
-    res.sendStatus(200);
+    res.json({ ok: true });
 });
 
 /* ========================= */
@@ -36,8 +34,8 @@ app.post('/leaderboard', (req, res) => {
 /* ========================= */
 app.get('/leaderboard', (req, res) => {
 
-    // 🔥 ordenar ranking
-    const sorted = [...players].sort((a, b) => b.score - a.score);
+    const sorted = [...players]
+        .sort((a, b) => b.score - a.score);
 
     res.json(sorted);
 });
@@ -46,5 +44,5 @@ app.get('/leaderboard', (req, res) => {
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-    console.log('Leaderboard running on port', PORT);
+    console.log("Leaderboard running on port", PORT);
 });
