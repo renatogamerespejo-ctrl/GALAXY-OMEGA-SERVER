@@ -45,9 +45,10 @@ app.post('/leaderboard', async (req, res) => {
 /* ========================= */
 app.get('/leaderboard', async (req, res) => {
   try {
-    const players = await prisma.player.findMany({
-      orderBy: { score: 'desc' }
-    });
+   const players = await prisma.player.findMany({
+  orderBy: { score: 'desc' },
+  take: 10
+});
 
     res.json(players);
   } catch (err) {
